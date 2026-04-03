@@ -1,0 +1,86 @@
+services:
+  prowlarr:
+    hostname: prowlarr
+    container_name: prowlarr
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9696/ >/dev/null || wget -qO- http://localhost:9696/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    environment:
+      - TZ=${TZ}
+    ports:
+      - ${PROWLARR_PORT}:9696/tcp # prowlarr
+    image: lscr.io/linuxserver/prowlarr:latest
+    restart: unless-stopped
+    volumes:
+      - ${PROWLARR_CONFIG}:/config
+    networks:
+      - frontend
+
+  radarr:
+    hostname: radarr
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:7878/ >/dev/null || wget -qO- http://localhost:7878/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - ${RADARR_CONFIG}:/config
+      - ${MEDIA_PATH}:/media
+    ports:
+      - ${RADARR_PORT}:7878
+    restart: unless-stopped
+    networks:
+      - frontend
+
+  sonarr:
+    hostname: sonarr
+    container_name: sonarr
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8989/ >/dev/null || wget -qO- http://localhost:8989/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    environment:
+      - TZ=${TZ}
+    ports:
+      - ${SONARR_PORT}:8989/tcp # sonarr
+    image: lscr.io/linuxserver/sonarr:latest
+    restart: unless-stopped
+    volumes:
+      - ${SONARR_CONFIG}:/config
+      - ${MEDIA_PATH}:/media
+    networks:
+      - frontend
+  jackett:
+    hostname: jackett
+    image: lscr.io/linuxserver/jackett:latest
+    container_name: jackett
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9117/ >/dev/null || wget -qO- http://localhost:9117/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - ${JACKETT_CONFIG}:/config
+    ports:
+      - ${JACKETT_PORT}:9117
+    restart: unless-stopped
+    networks:
+      - frontend
+
+networks:
+  frontend:
+    name: frontend
+    external: true

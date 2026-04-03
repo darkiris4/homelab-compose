@@ -1,0 +1,41 @@
+services:
+  overseerr:
+    hostname: overseerr
+    image: lscr.io/linuxserver/overseerr:latest
+    container_name: overseerr
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:5055/ >/dev/null || wget -qO- http://localhost:5055/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - ${OVERSEERR_CONFIG_PATH}:/config
+    ports:
+      - ${OVERSEERR_HOST_PORT}:5055
+    restart: unless-stopped
+    networks:
+      - frontend
+    labels:
+      # 1. Enable Traefik for this container (required)
+      - "traefik.enable=true"
+
+      # 2. Define the routing rule (most important line)
+      - "traefik.http.routers.overseerr.rule=Host(`overseerr.local.yourdomain.example.com`) || Host(`plexrequests.yourdomain2.example.com`)"
+
+      # 3. Which entrypoint to use (usually your HTTPS one)
+      - "traefik.http.routers.overseerr.entrypoints=https"
+
+      # 4. Enable TLS & use your Let's Encrypt resolver
+      - "traefik.http.routers.overseerr.tls=true"
+      - "traefik.http.routers.overseerr.tls.certresolver=cloudflare"   # ← your resolver name from traefik.yml
+
+      # 5. Tell Traefik which internal port the container is listening on
+      - "traefik.http.services.overseerr.loadbalancer.server.port=5055"   # ← change to your app's port
+
+networks:
+  frontend:
+    name: frontend
+    external: true

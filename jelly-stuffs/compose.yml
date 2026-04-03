@@ -1,0 +1,105 @@
+services:
+  jellyfin:
+    hostname: jellyfin
+    container_name: jellyfin
+    image: lscr.io/linuxserver/jellyfin:latest
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8096/ >/dev/null || wget -qO- http://localhost:8096/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    environment:
+      - TZ=${TZ}
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,video,utility
+    volumes:
+      - ${JELLYFIN_CONFIG_PATH}:/config
+      - ${JELLYFIN_MEDIA_PATH}:/media
+    ports:
+      - ${JELLYFIN_HTTP_PORT}:8096
+      - ${JELLYFIN_HTTPS_PORT}:8920
+      - ${JELLYFIN_AUTO_DISCOVERY_1}:7359/udp
+      - ${JELLYFIN_AUTO_DISCOVERY_2}:1900/udp
+    restart: unless-stopped
+    networks:
+      - frontend
+    labels:
+      # 1. Enable Traefik for this container (required)
+      - "traefik.enable=true"
+
+      # 2. Define the routing rule (most important line)
+      - "traefik.http.routers.jellyfin.rule=Host(`jellyfin.local.yourdomain.example.com`) || Host(`tv.yourdomain2.example.com`)"
+
+      # 3. Which entrypoint to use (usually your HTTPS one)
+      - "traefik.http.routers.jellyfin.entrypoints=https"
+
+      # 4. Enable TLS & use your Let's Encrypt resolver
+      - "traefik.http.routers.jellyfin.tls=true"
+      - "traefik.http.routers.jellyfin.tls.certresolver=cloudflare"   # ← your resolver name from traefik.yml
+
+      # 5. Tell Traefik which internal port the container is listening on
+      - "traefik.http.services.jellyfin.loadbalancer.server.port=8096"   # ← change to your app's port
+
+  jellystat-db:
+    hostname: jellystat-db
+    container_name: jellystat-db
+    image: postgres:15.2
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ${JELLYSTAT_DB_PATH}:/var/lib/postgresql/data
+    networks:
+      - backend
+    healthcheck:
+          test: ["CMD-SHELL", "pg_isready -U postgres"]
+          interval: 10s
+          timeout: 5s
+          retries: 5
+
+  jellystat:
+    hostname: jellystat
+    container_name: jellystat
+    image: cyfershepard/jellystat:latest
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:3000/ >/dev/null || wget -qO- http://localhost:3000/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_IP: jellystat-db
+      POSTGRES_PORT: ${POSTGRES_PORT}
+      JWT_SECRET: ${JWT_SECRET}
+      TZ: ${TZ}
+    volumes:
+      - ${JELLYSTAT_BACKUP_PATH}:/app/backend/backup-data
+    ports:
+      - ${JELLYSTAT_HOST_PORT}:3000
+    depends_on:
+        jellystat-db:
+          condition: service_healthy
+    networks:
+      - frontend
+      - backend
+    labels:
+      # 1. Enable Traefik for this container (required)
+      - "traefik.enable=true"
+      - "traefik.http.routers.jellystat.rule=Host(`jellystat.local.yourdomain.example.com`)"
+      - "traefik.http.routers.jellystat.entrypoints=https"
+      - "traefik.http.routers.jellystat.tls=true"
+      - "traefik.http.routers.jellystat.tls.certresolver=cloudflare"
+      - "traefik.http.services.jellystat.loadbalancer.server.port=3010"
+
+networks:
+  frontend:
+    name: frontend
+    external: true
+  backend:
+    name: backend
+    external: true

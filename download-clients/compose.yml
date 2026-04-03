@@ -1,0 +1,96 @@
+services:
+  gluetun:
+    container_name: gluetun
+    image: qmcgaw/gluetun
+    healthcheck:
+      test: ["CMD", "/gluetun-entrypoint", "healthcheck"]
+      interval: 5s
+      timeout: 5s
+      retries: 1
+      start_period: 10s
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    ports:
+      - 6881:6881
+      - 6881:6881/udp
+      - ${SABNZBD_PORT}:8080/tcp # sabnzb
+      - ${QBITTORRENT_WEBUI_PORT}:9092 # qbittorrent
+      - ${QBITTORRENT_PORT}:6881 # qbittorrent
+      - ${QBITTORRENT_PORT}:6881/udp # qbittorrent
+    volumes:
+      - ${GLUETUN_DATA_PATH}:/gluetun
+    sysctls:
+      - net.ipv6.conf.all.disable_ipv6=1
+    environment:
+      - VPN_SERVICE_PROVIDER=protonvpn
+      - VPN_TYPE=wireguard
+      - WIREGUARD_PRIVATE_KEY=${PRIVATE_KEY}
+      - SERVER_COUNTRIES=Canada
+      - TZ=${TZ}
+      - DOT_PROVIDER=cloudflare,google,quad9
+      - UPDDATER_PERIOD=24h
+      - UPDDATER_VPN_SERVICE_PROVIDER=protonvpn
+      - LOG_LEVEL=info
+    restart: unless-stopped
+    networks:
+      - backend
+
+  qbittorrent:
+    container_name: qbittorrent
+    image: lscr.io/linuxserver/qbittorrent:latest
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:9092/api/v2/app/version || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    environment:
+      - TZ=${TZ}
+      - WEBUI_PORT=9092
+    volumes:
+      - ${QBITTORRENT_CONFIG}:/config
+      - ${MEDIA_PATH}/qbittorrent:/media/qbittorrent
+    restart: unless-stopped
+    network_mode: service:gluetun
+  
+  sabnzbd:
+    container_name: sabnzbd
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f --max-time 10 -s https://1.1.1.1 > /dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    environment:
+      - TZ=${TZ}
+    image: lscr.io/linuxserver/sabnzbd:latest
+    restart: unless-stopped
+    volumes:
+      - ${SABNZBD_CONFIG}:/config
+      - ${MEDIA_PATH}/sabnzb:/media/sabnzb
+    network_mode: service:gluetun
+
+  autoheal:
+    image: willfarrell/autoheal
+    container_name: autoheal
+    restart: unless-stopped
+    network_mode: none
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      - AUTOHEAL_INTERVAL=60
+      - AUTOHEAL_START_PERIOD=300
+      - AUTOHEAL_DEFAULT_STOP_TIMEOUT=30
+
+networks:
+  backend:
+    name: backend
+    external: true

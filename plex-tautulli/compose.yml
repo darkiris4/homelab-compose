@@ -1,0 +1,63 @@
+services:
+  plex:
+    hostname: plex
+    container_name: plex
+    image: lscr.io/linuxserver/plex:latest
+    network_mode: host
+    user: 911:911
+    environment:
+      - TZ=${TZ}
+      - VERSION=docker
+      - PLEX_CLAIM=${PLEX_CLAIM}
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,video,utility,display
+    volumes:
+      - ${PLEX_CONFIG_PATH}:/config
+      - ${PLEX_MEDIA_PATH}:/media
+    devices:
+      - "/dev/dri:/dev/dri"
+    tmpfs:
+      - /transcode:size=5g
+    runtime: nvidia
+    restart: unless-stopped
+
+  tautulli:
+    hostname: tautulli
+    container_name: tautulli
+    image: lscr.io/linuxserver/tautulli:latest
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8181/ >/dev/null || wget -qO- http://localhost:8181/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - ${TAUTULLI_CONFIG_PATH}:/config
+    ports:
+      - ${TAUTULLI_HOST_PORT}:8181
+    restart: unless-stopped
+    networks:
+      - frontend
+
+  quickstart:
+    image: kometateam/quickstart:develop
+    container_name: quickstart
+    ports:
+      - ${QUICKSTART_HOST_PORT}:7171             # Quickstart Web UI (local browser)
+    environment:
+      - TZ=${TZ}              # optional, change to your TZ
+    volumes:
+      - ${QUICKSTART_CONFIG_PATH}:/config   # persist Quickstart state/config
+    restart: unless-stopped
+    networks:
+      - frontend
+
+networks:
+  frontend:
+    name: frontend
+    external: true
+
+
+

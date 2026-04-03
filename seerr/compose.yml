@@ -1,0 +1,40 @@
+services:
+  overseerr:
+    image: ghcr.io/seerr-team/seerr:latest
+    container_name: seerr
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/status || exit 1
+      start_period: 20s
+      timeout: 3s
+      interval: 15s
+      retries: 3
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - ${SEERR_CONFIG_PATH}:/app/config
+    ports:
+      - ${SEERR_HOST_PORT}:5055
+    restart: unless-stopped
+    networks:
+      - frontend
+    labels:
+      # 1. Enable Traefik for this container (required)
+      - "traefik.enable=true"
+
+      # 2. Define the routing rule (most important line)
+      - "traefik.http.routers.overseerr.rule=Host(`overseerr.local.yourdomain.example.com`) || Host(`plexrequests.yourdomain2.example.com`)"
+
+      # 3. Which entrypoint to use (usually your HTTPS one)
+      - "traefik.http.routers.overseerr.entrypoints=https"
+
+      # 4. Enable TLS & use your Let's Encrypt resolver
+      - "traefik.http.routers.overseerr.tls=true"
+      - "traefik.http.routers.overseerr.tls.certresolver=cloudflare"   # ← your resolver name from traefik.yml
+
+      # 5. Tell Traefik which internal port the container is listening on
+      - "traefik.http.services.overseerr.loadbalancer.server.port=5055"   # ← change to your app's port
+
+networks:
+  frontend:
+    name: frontend
+    external: true
