@@ -1,0 +1,60 @@
+services:
+  gitlab:
+    image: gitlab/gitlab-ce:18.7.0-ce.0
+    container_name: gitlab
+    restart: always
+    hostname: ${GITLAB_HOSTNAME}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:80/ >/dev/null || wget -qO- http://localhost:80/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+   # user: "1000:1000"
+    environment:
+      GITLAB_OMNIBUS_CONFIG: |
+        external_url '${GITLAB_EXTERNAL_URL}'
+        registry_external_url '${GITLAB_REGISTRY_URL}'
+        gitlab_rails['registry_enabled'] = true
+        gitlab_rails['gitlab_shell_ssh_port'] = ${GITLAB_SSH_PORT}
+        nginx['listen_port'] = 80
+        nginx['listen_https'] = false
+        registry_nginx['listen_port'] = 5050
+        registry_nginx['listen_https'] = false
+        gitlab_rails['env'] = { 'RAILS_ENV' => 'production', 'DISABLE_PRY' => 'true' }
+    ports:
+      - "${GITLAB_WEB_PORT}:80"    # Web UI
+      - "${GITLAB_SSH_PORT}:22"    # SSH
+      - "${GITLAB_REGISTRY_PORT}:5050"  # Registry
+    volumes:
+      - ${GITLAB_CONFIG}:/etc/gitlab
+      - ${GITLAB_LOGS}:/var/log/gitlab
+      - ${GITLAB_DATA}:/var/opt/gitlab
+    shm_size: '256m'
+    networks:
+      - frontend
+
+  gitlab-runner:
+    hostname: gitlab-runner
+    container_name: gitlab-runner
+    image: gitlab/gitlab-runner:latest
+   # user: "1000:1000"
+    restart: always
+    # depends_on:
+    #   gitlab:
+    #     condition: service_healthy
+    volumes:
+      - ${GITLAB_RUNNER_CONFIG}:/etc/gitlab-runner
+      - /var/run/docker.sock:/var/run/docker.sock  # Use host Docker
+    environment:
+      - DOCKER_HOST=unix:///var/run/docker.sock  # Explicitly set Docker socket
+    networks:
+      - backend
+
+networks:
+  frontend:
+    name: frontend
+    external: true
+  backend:
+    name: backend
+    external: true

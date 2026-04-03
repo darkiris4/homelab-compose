@@ -1,0 +1,55 @@
+services:
+    networktoolshub:
+        hostname: networktoolshub
+        container_name: networktoolshub
+        image: ghcr.io/darkiris4/networktoolshub:latest
+        healthcheck:
+            test: ["CMD-SHELL", "curl -fsS http://localhost:18966/ >/dev/null || wget -qO- http://localhost:18966/ >/dev/null || exit 1"]
+            interval: 30s
+            timeout: 10s
+            retries: 3
+            start_period: 30s
+        stdin_open: true # docker run -i interactive mode
+        tty: true        # docker run -t terminal mode
+        restart: always # Restart policy: on-failure:5 (restart 5 times), always (always restart), unless-stopped (unless stopped), no (never restart)
+        ports:
+            - ${NETWORKTOOLSHUB_PORT}:18966
+        networks:
+          - frontend
+        environment:
+            # Server Ports
+            - BACKEND_PORT=${NETWORKTOOLSHUB_BACKEND_PORT}
+            - FRONTEND_PORT=${NETWORKTOOLSHUB_FRONTEND_PORT}
+            
+            # Security Settings - Rate Limiting
+            # Maximum number of requests per IP per 20 minutes (0 = disabled)
+            # Recommended: 100-200 for public services
+            - SECURITY_RATE_LIMIT=${NETWORKTOOLSHUB_SECURITY_RATE_LIMIT}
+            
+            # Security Settings - Speed Limiting
+            # Number of requests before starting to slow down responses (0 = disabled)
+            # After this threshold, each additional request adds 400ms delay
+            # Recommended: 50-100 for public services
+            - SECURITY_DELAY_AFTER=${NETWORKTOOLSHUB_SECURITY_DELAY_AFTER}
+            
+            # Security Settings - Allowed Domains
+            # Comma-separated list of allowed domains for API access (referer check)
+            # Add your production domain(s) here, e.g., "networktoolshub.com,www.networktoolshub.com"
+            - ALLOWED_DOMAINS=${NETWORKTOOLSHUB_ALLOWED_DOMAINS}
+            
+            # Security Settings - Blacklist Logging
+            # Path to log file for rate-limited IPs (relative to app root)
+            - SECURITY_BLACKLIST_LOG_FILE_PATH=${NETWORKTOOLSHUB_SECURITY_BLACKLIST_LOG_FILE_PATH}
+            
+            # Optional: API Keys (uncomment and set if you have them)
+            # - BING_MAP_API_KEY=your_bing_map_api_key
+            # - IPINFO_API_TOKEN=your_ipinfo_token
+            # - IPCHECKING_API_KEY=your_ipchecking_key
+            # - KEYCDN_USER_AGENT=your_keycdn_user_agent
+            # - CLOUDFLARE_API=your_cloudflare_api_key
+            # - IPAPIIS_API_KEY=your_ipapiis_key
+
+networks:
+  frontend:
+    name: frontend
+    external: true

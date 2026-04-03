@@ -1,0 +1,11 @@
+services:
+  nexterm:
+    image: germannewsmaker/nexterm:latest
+    container_name: nexterm
+    restart: unless-stopped
+    ports:
+      - 6989:6989
+    environment:
+      - ENCRYPTION_KEY=${ENCRYPTION_KEY}
+    volumes:
+      - /docker-data/nexterm/data:/app/data
