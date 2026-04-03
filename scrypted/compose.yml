@@ -1,0 +1,20 @@
+version: "3.8"
+
+services:
+  scrypted:
+    hostname: scrypted
+    container_name: scrypted
+    image: ghcr.io/koush/scrypted:nvidia
+    restart: unless-stopped
+    network_mode: host
+    runtime: nvidia
+    environment:
+      - SCRYPTED_PREBUFFER_TIMEOUT_MS=60000
+      - SCRYPTED_PREBUFFER_SIZE=30
+      - SCRYPTED_DOCKER_AVAHI=true
+    devices:
+      - "/dev/dri:/dev/dri"
+    volumes:
+      - ${SCRYPTED_VOLUME_PATH}:/server/volume
+    logging:
+        driver: "none"
