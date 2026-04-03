@@ -1,0 +1,60 @@
+services:
+  retroarch:
+    hostname: retroarch
+    container_name: retroarch
+    image: lscr.io/linuxserver/retroarch:latest
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:3001/ >/dev/null || wget -qO- http://localhost:3001/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    runtime: nvidia
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - CUSTOM_USER=${RETROARCH_USER}
+      - PASSWORD=${RETROARCH_PASS}
+    ports:
+      - "${RETROARCH_WEB_PORT}:3001/tcp"
+    volumes:
+      - ${RETROARCH_CONFIG_PATH}:/config
+      - ${ROMS_PATH}:/config/roms
+    shm_size: 1gb
+    restart: unless-stopped
+    networks:
+      - frontend
+
+  dolphin:
+    hostname: dolphin
+    container_name: dolphin
+    image: lscr.io/linuxserver/dolphin:latest
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:3000/ >/dev/null || wget -qO- http://localhost:3000/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    runtime: nvidia
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - CUSTOM_USER=${DOLPHIN_USER}
+      - PASSWORD=${DOLPHIN_PASS}
+    ports:
+      - "${DOLPHIN_WEB_PORT}:3000/tcp"
+      - "${DOLPHIN_VNC_PORT}:3001/tcp"
+    volumes:
+      - ${DOLPHIN_CONFIG_PATH}:/config
+      - ${ROMS_PATH}:/config/roms
+    shm_size: 1gb
+    restart: unless-stopped
+    networks:
+      - frontend
+
+networks:
+  frontend:
+    name: frontend
+    external: true

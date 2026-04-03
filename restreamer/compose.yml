@@ -1,0 +1,28 @@
+services:
+  restreamer:
+    hostname: restreamer
+    container_name: restreamer
+    image: datarhei/restreamer:latest
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/ >/dev/null || wget -qO- http://localhost:8080/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+    ports:
+      - ${RESTREAMER_HTTP_PORT}:8080
+      - ${RESTREAMER_SRT_PORT}:6000/udp # SRT Test port
+    volumes:
+      - ${RESTREAMER_DATA_PATH}:/restreamer/db
+      - ${RESTREAMER_HLS_PATH}:/restreamer/hls
+    environment:
+      - RS_USERNAME=${RESTREAMER_USERNAME}
+      - RS_PASSWORD=${RESTREAMER_PASSWORD}
+    networks:
+      - frontend
+
+networks:
+  frontend:
+    name: frontend
+    external: true
