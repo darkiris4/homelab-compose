@@ -1,0 +1,33 @@
+services:
+  windows:
+    hostname: tiny11
+    container_name: tiny11
+    image: dockurr/windows
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8006/ >/dev/null || wget -qO- http://localhost:8006/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    environment:
+      VERSION: ${TINY11_VERSION}
+    devices:
+      - /dev/kvm
+      - /dev/net/tun
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - ${TINY11_PORT}:8006
+      # - ${TINY11_RDP_PORT}:3389/tcp
+      # - ${TINY11_RDP_PORT}:3389/udp
+    volumes:
+      - ${TINY11_DATA_PATH}:/storage
+    restart: unless-stopped
+    stop_grace_period: 2m
+    networks:
+      - frontend
+
+networks:
+  frontend:
+    name: frontend
+    external: true
