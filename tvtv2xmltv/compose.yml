@@ -1,0 +1,23 @@
+version: "3.8"
+services:
+  tvtv2xmltv:
+    hostname: tvtv2xmltv
+    container_name: tvtv2xmltv
+    image: ghcr.io/darkiris4/tvtv2xmltv:latest
+    restart: unless-stopped
+    ports:
+      - ${TVTV_PORT}:80
+    volumes:
+      - ${TVTV_DATA_PATH}:/var/www/html/data
+    environment:
+      - TZ=${TZ}
+      - LINEUP_ID=${TVTV_LINEUP_ID}
+      - DAYS=${TVTV_DAYS}
+      - CHANNEL_ID_FORMAT=${TVTV_CHANNEL_FORMAT}
+    networks:
+      - backend
+
+networks:
+  backend:
+    name: backend
+    external: true

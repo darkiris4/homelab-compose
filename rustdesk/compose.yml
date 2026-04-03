@@ -1,0 +1,23 @@
+services:
+  hbbs:
+    hostname: hbbs
+    container_name: hbbs
+    image: rustdesk/rustdesk-server:latest
+    command: hbbs
+    volumes:
+      - ${RUSTDESK_CONFIG_PATH}/data:/root
+    network_mode: "host"
+
+    depends_on:
+      - hbbr
+    restart: unless-stopped
+
+  hbbr:
+    hostname: hbbr
+    container_name: hbbr
+    image: rustdesk/rustdesk-server:latest
+    command: hbbr
+    volumes:
+      - ${RUSTDESK_CONFIG_PATH}/data:/root
+    network_mode: "host"
+    restart: unless-stopped
