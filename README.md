@@ -218,12 +218,12 @@ Docker is trying to write to a path that your user doesn't own. Run `sudo chown 
 
 | Directory | What it is | Links |
 |-----------|------------|-------|
-| `plex-tautulli` | Plex media server + Tautulli (watch history stats and notifications). | Plex: [GitHub](https://github.com/plexinc/pms-docker) · [Docs](https://support.plex.tv/)<br>Tautulli: [GitHub](https://github.com/Tautulli/Tautulli) · [Docs](https://github.com/Tautulli/Tautulli/wiki) |
-| `jelly-stuffs` | Jellyfin media server + Jellystat (watch history stats). | Jellyfin: [GitHub](https://github.com/jellyfin/jellyfin) · [Docs](https://jellyfin.org/docs/)<br>Jellystat: [GitHub](https://github.com/CyferShepard/Jellystat) |
-| `servarr` | The "arr" stack: Sonarr (TV), Radarr (movies), Prowlarr (indexer manager), and Jackett (indexer proxy). Automates finding and downloading media. | Sonarr: [GitHub](https://github.com/Sonarr/Sonarr) · [Docs](https://wiki.servarr.com/sonarr)<br>Radarr: [GitHub](https://github.com/Radarr/Radarr) · [Docs](https://wiki.servarr.com/radarr)<br>Prowlarr: [GitHub](https://github.com/Prowlarr/Prowlarr) · [Docs](https://wiki.servarr.com/prowlarr)<br>Jackett: [GitHub](https://github.com/Jackett/Jackett) |
-| `download-clients` | qBittorrent and SABnzbd behind a Gluetun VPN container so all download traffic goes through your VPN. | qBittorrent: [GitHub](https://github.com/qbittorrent/qBittorrent)<br>SABnzbd: [GitHub](https://github.com/sabnzbd/sabnzbd) · [Docs](https://sabnzbd.org/wiki/)<br>Gluetun: [GitHub](https://github.com/qdm12/gluetun) · [Docs](https://github.com/qdm12/gluetun/wiki) |
-| `overseerr` | Request management for Plex — lets users browse and request movies/shows. | [GitHub](https://github.com/sct/overseerr) · [Docs](https://docs.seerr.dev/) |
-| `seerr` | Jellyseerr — same idea as Overseerr but for Jellyfin. | [GitHub](https://github.com/Fallenbagel/jellyseerr) · [Docs](https://docs.seerr.dev/) |
+| `plex-tautulli` | Plex media server + Tautulli (watch history stats and notifications). | Plex: [GitHub](https://github.com/linuxserver/docker-plex) · [Docs](https://docs.linuxserver.io/images/docker-plex/)<br>Tautulli: [GitHub](https://github.com/linuxserver/docker-tautulli) · [Docs](https://docs.linuxserver.io/images/docker-tautulli/) |
+| `jelly-stuffs` | Jellyfin media server + Jellystat (watch history stats). | Jellyfin: [GitHub](https://github.com/linuxserver/docker-jellyfin) · [Docs](https://docs.linuxserver.io/images/docker-jellyfin/)<br>Jellystat: [GitHub](https://github.com/CyferShepard/Jellystat) |
+| `servarr` | The "arr" stack: Sonarr (TV), Radarr (movies), Prowlarr (indexer manager), and Jackett (indexer proxy). Automates finding and downloading media. | Sonarr: [GitHub](https://github.com/linuxserver/docker-sonarr) · [Docs](https://docs.linuxserver.io/images/docker-sonarr/)<br>Radarr: [GitHub](https://github.com/linuxserver/docker-radarr) · [Docs](https://docs.linuxserver.io/images/docker-radarr/)<br>Prowlarr: [GitHub](https://github.com/linuxserver/docker-prowlarr) · [Docs](https://docs.linuxserver.io/images/docker-prowlarr/)<br>Jackett: [GitHub](https://github.com/linuxserver/docker-jackett) · [Docs](https://docs.linuxserver.io/images/docker-jackett/) |
+| `download-clients` | qBittorrent and SABnzbd behind a Gluetun VPN container so all download traffic goes through your VPN. | qBittorrent: [GitHub](https://github.com/linuxserver/docker-qbittorrent) · [Docs](https://docs.linuxserver.io/images/docker-qbittorrent/)<br>SABnzbd: [GitHub](https://github.com/linuxserver/docker-sabnzbd) · [Docs](https://docs.linuxserver.io/images/docker-sabnzbd/)<br>Gluetun: [GitHub](https://github.com/qdm12/gluetun) · [Docs](https://github.com/qdm12/gluetun/wiki) |
+| `overseerr` | Request management for Plex — lets users browse and request movies/shows. | [GitHub](https://github.com/linuxserver/docker-overseerr) · [Docs](https://docs.linuxserver.io/images/docker-overseerr/) |
+| `seerr` | Media request management for Jellyfin, Plex, and Emby — lets users browse and request movies/shows. | [GitHub](https://github.com/seerr-team/seerr) · [Docs](https://docs.seerr.dev/) |
 | `unmanic` | Automatically converts media files in your library to target codecs/formats (e.g. H.265, Opus). | [GitHub](https://github.com/unmanic/unmanic) · [Docs](https://docs.unmanic.app/) |
 
 ### Streaming
@@ -231,7 +231,7 @@ Docker is trying to write to a path that your user doesn't own. Run `sudo chown 
 | Directory | What it is | Links |
 |-----------|------------|-------|
 | `restreamer` | Takes a live video input (RTMP, SRT, webcam, etc.) and restreams it to other destinations or serves it as HLS. | [GitHub](https://github.com/datarhei/restreamer) · [Docs](https://docs.datarhei.com/restreamer) |
-| `retro-streamer` | Streams RetroArch and Dolphin (GameCube/Wii emulator) over a browser-accessible interface. | RetroArch: [GitHub](https://github.com/libretro/RetroArch) · [Docs](https://docs.libretro.com/)<br>Dolphin: [GitHub](https://github.com/dolphin-emu/dolphin) · [Docs](https://wiki.dolphin-emu.org/) |
+| `retro-streamer` | Streams RetroArch and Dolphin (GameCube/Wii emulator) over a browser-accessible interface. | RetroArch: [GitHub](https://github.com/linuxserver/docker-retroarch) · [Docs](https://docs.linuxserver.io/images/docker-retroarch/)<br>Dolphin: [GitHub](https://github.com/linuxserver/docker-dolphin) · [Docs](https://docs.linuxserver.io/images/docker-dolphin/) |
 | `wyze-bridge` | Exposes Wyze cameras as RTSP streams so they work with any NVR or HomeKit. | [GitHub](https://github.com/mrlt8/docker-wyze-bridge) |
 | `open-speedtest` | Local network speed test server — like fast.com but self-hosted. | [GitHub](https://github.com/openspeedtest/Speed-Test) · [Site](https://openspeedtest.com/) |
 
@@ -264,7 +264,7 @@ Docker is trying to write to a path that your user doesn't own. Run `sudo chown 
 
 | Directory | What it is | Links |
 |-----------|------------|-------|
-| `homebridge` | Bridges non-HomeKit smart home devices into Apple HomeKit. | [GitHub](https://github.com/homebridge/homebridge) · [Docs](https://github.com/homebridge/homebridge/wiki) |
+| `homebridge` | Bridges non-HomeKit smart home devices into Apple HomeKit. | [GitHub](https://github.com/homebridge/docker-homebridge) · [Docs](https://homebridge.io/) |
 | `scrypted` | Integrates cameras and smart devices into HomeKit, Google Home, and Alexa with hardware transcoding support. | [GitHub](https://github.com/koush/scrypted) · [Docs](https://docs.scrypted.app/) |
 
 ### Gaming
@@ -286,7 +286,7 @@ Docker is trying to write to a path that your user doesn't own. Run `sudo chown 
 | Directory | What it is | Links |
 |-----------|------------|-------|
 | `fileserver` | Simple static file server. | [GitHub](https://github.com/static-web-server/static-web-server) · [Docs](https://static-web-server.net/) |
-| `rustdesk` | Self-hosted remote desktop server (alternative to TeamViewer/AnyDesk). | [GitHub](https://github.com/rustdesk/rustdesk) · [Docs](https://rustdesk.com/docs/en/) |
+| `rustdesk` | Self-hosted remote desktop server (alternative to TeamViewer/AnyDesk). | [GitHub](https://github.com/rustdesk/rustdesk-server) · [Docs](https://rustdesk.com/docs/en/self-host/) |
 | `tvtv2xmltv` | Fetches TV guide data from TVTV and converts it to XMLTV format for use with Jellyfin, Plex, or a DVR. | Custom image |
 
 ---
